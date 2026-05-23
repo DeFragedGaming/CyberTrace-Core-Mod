@@ -1,11 +1,10 @@
-package com.cybertracestudios.cybertrace.registry;
+package com.cybertracestudios.cybertrace;
 
-import com.cybertracestudios.cybertrace.CyberTrace;
-import net.minecraft.world.item.Item;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModItems {
 
@@ -14,7 +13,7 @@ public class ModItems {
 
     public static final DeferredHolder<Item, Item> DEBUG_CHIP =
             ITEMS.register("debug_chip",
-                    () -> new Item(new Item.Properties().stacksTo(1)));
+                    () -> new DebugChipItem(new Item.Properties()));
 
     public static void register(IEventBus bus) {
         ITEMS.register(bus);

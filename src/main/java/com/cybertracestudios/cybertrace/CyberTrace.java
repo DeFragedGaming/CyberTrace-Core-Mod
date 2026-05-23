@@ -1,7 +1,5 @@
 package com.cybertracestudios.cybertrace;
 
-import com.cybertracestudios.cybertrace.registry.ModItems;
-import com.cybertracestudios.cybertrace.registry.ModTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModLoadingContext;
