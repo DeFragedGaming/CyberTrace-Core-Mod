@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="cybertrace"
+version="1.0.0"
+displayName="CyberTrace"
+authors="CyberTrace Studios"
+
+description='''
+CyberTrace Core Mod
+'''
+
+[[dependencies.cybertrace]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+side="BOTH"
+
+[[dependencies.cybertrace]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="BOTH"
