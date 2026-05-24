@@ -18,7 +18,7 @@ public class DebugChipItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 
         if (level.isClientSide) {
-            net.minecraft.client.Minecraft.getInstance().setScreen(new CyberTerminalScreen());
+            net.minecraft.client.Minecraft.getInstance().setScreen(new CyberTerminalScreen(player));
         } else {
             player.sendSystemMessage(Component.literal("§a[CyberTrace] Terminal Accessing..."));
         }
