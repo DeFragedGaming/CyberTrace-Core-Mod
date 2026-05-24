@@ -2,6 +2,9 @@ package com.cybertracestudios.cybertrace;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
@@ -24,10 +27,16 @@ public class CyberTerminalScreen extends Screen {
     private int scrollOffset = 0;
     private static final int MAX_VISIBLE_LINES = 17;
 
+    private final CTWindowManager windowManager = new CTWindowManager();
+
     public CyberTerminalScreen(Player player) {
         super(Component.literal("CyberTrace Terminal"));
         this.player = player;
         this.skipBoot = CTOSData.hasBooted(player);
+    }
+
+    public CTWindowManager getWindowManager() {
+        return windowManager;
     }
 
     @Override
@@ -42,10 +51,62 @@ public class CyberTerminalScreen extends Screen {
             bootFinished = true;
             terminalLines.add("CTOS READY.");
             terminalLines.add("TYPE 'HELP' OR 'GUIDE' TO BEGIN.");
+            loadWindowsFromPlayer();
             return;
         }
 
         bootFinished = false;
+    }
+
+    @Override
+    public void onClose() {
+        saveWindowsToPlayer();
+        super.onClose();
+    }
+
+    private void saveWindowsToPlayer() {
+        CompoundTag root = player.getPersistentData();
+        CompoundTag ctos = new CompoundTag();
+        ListTag list = new ListTag();
+
+        for (CTWindow w : windowManager.getWindows()) {
+            CompoundTag wt = new CompoundTag();
+            wt.putString("type", w.getType());
+            wt.putInt("x", w.x);
+            wt.putInt("y", w.y);
+            wt.putInt("w", w.width);
+            wt.putInt("h", w.height);
+            list.add(wt);
+        }
+
+        ctos.put("windows", list);
+        root.put("ctos", ctos);
+    }
+
+    private void loadWindowsFromPlayer() {
+        CompoundTag root = player.getPersistentData();
+        if (!root.contains("ctos", Tag.TAG_COMPOUND)) return;
+        CompoundTag ctos = root.getCompound("ctos");
+        if (!ctos.contains("windows", Tag.TAG_LIST)) return;
+        ListTag list = ctos.getList("windows", Tag.TAG_COMPOUND);
+
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag wt = list.getCompound(i);
+            String type = wt.getString("type");
+            int x = wt.getInt("x");
+            int y = wt.getInt("y");
+            int w = wt.getInt("w");
+            int h = wt.getInt("h");
+
+            CTWindow window = CTOSWindowRegistry.create(type);
+            if (window != null) {
+                window.x = x;
+                window.y = y;
+                window.width = w;
+                window.height = h;
+                windowManager.add(window);
+            }
+        }
     }
 
     @Override
@@ -56,7 +117,11 @@ public class CyberTerminalScreen extends Screen {
     @Override
     public void tick() {
         tick++;
-        if (!bootFinished) runBootSequence();
+        if (!bootFinished) {
+            runBootSequence();
+        } else {
+            windowManager.tick();
+        }
     }
 
     private void runBootSequence() {
@@ -79,12 +144,12 @@ public class CyberTerminalScreen extends Screen {
             terminalLines.add("");
             terminalLines.add("CTOS READY. TYPE 'HELP' OR 'GUIDE' TO BEGIN.");
             trimLines();
+            loadWindowsFromPlayer();
         }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-
         graphics.fill(0, 0, this.width, this.height, 0x77000000);
 
         if (!bootFinished) {
@@ -107,6 +172,8 @@ public class CyberTerminalScreen extends Screen {
         }
 
         graphics.drawString(this.font, "> " + currentInput, 20, this.height - 20, 0x00FFAA);
+
+        windowManager.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void addLine(String line) {
@@ -151,8 +218,7 @@ public class CyberTerminalScreen extends Screen {
         }
 
         if (cmd.equals("modules")) {
-            addLine("CyberTrace Modules:");
-            addLine("core genesis systems nexus command excavation harvest fabrication sentinel null archives sectors augments singularity");
+            windowManager.add(new ModulesWindow());
             return;
         }
 
@@ -172,91 +238,28 @@ public class CyberTerminalScreen extends Screen {
 
         if (cmd.equals("reboot")) {
             CTOSData.resetBoot(player);
+            saveWindowsToPlayer();
             this.minecraft.setScreen(new CyberTerminalScreen(player));
             return;
         }
 
         if (cmd.equals("core")) {
-            addLine("CyberTrace: Core");
-            addLine("Framework, energy, networking, APIs, UI, saves.");
-            return;
-        }
-
-        if (cmd.equals("genesis")) {
-            addLine("CyberTrace: Genesis");
-            addLine("Digital skyblock generation and sectors.");
+            windowManager.add(new CoreWindow());
             return;
         }
 
         if (cmd.equals("systems")) {
-            addLine("CyberTrace: Systems");
-            addLine("Machines, power, servers, automation.");
-            return;
-        }
-
-        if (cmd.equals("nexus")) {
-            addLine("CyberTrace: Nexus");
-            addLine("Networking, data, remote access.");
-            return;
-        }
-
-        if (cmd.equals("command")) {
-            addLine("CyberTrace: Command");
-            addLine("Scripting, automation, OS.");
-            return;
-        }
-
-        if (cmd.equals("excavation")) {
-            addLine("CyberTrace: Excavation");
-            addLine("Mining drones, quarries, scanners.");
-            return;
-        }
-
-        if (cmd.equals("harvest")) {
-            addLine("CyberTrace: Harvest");
-            addLine("Agriculture, hydroponics, drones.");
-            return;
-        }
-
-        if (cmd.equals("fabrication")) {
-            addLine("CyberTrace: Fabrication");
-            addLine("Factories, printers, assembly lines.");
-            return;
-        }
-
-        if (cmd.equals("sentinel")) {
-            addLine("CyberTrace: Sentinel");
-            addLine("Security, defense, AI protection.");
+            windowManager.add(new SystemsWindow());
             return;
         }
 
         if (cmd.equals("null")) {
-            addLine("CyberTrace: Null");
-            addLine("Corruption, rogue AI, glitches.");
+            windowManager.add(new NullWindow());
             return;
         }
 
-        if (cmd.equals("archives")) {
-            addLine("CyberTrace: Archives");
-            addLine("Lore, labs, logs, facilities.");
-            return;
-        }
-
-        if (cmd.equals("sectors")) {
-            addLine("CyberTrace: Sectors");
-            addLine("Dimensions, simulation layers.");
-            return;
-        }
-
-        if (cmd.equals("augments")) {
-            addLine("CyberTrace: Augments");
-            addLine("Implants, cybernetics, upgrades.");
-            return;
-        }
-
-        if (cmd.equals("singularity")) {
-            addLine("CyberTrace: Singularity");
-            addLine("Quantum and reality systems.");
+        if (cmd.equals("genesis")) {
+            windowManager.add(new GenesisWindow());
             return;
         }
 
@@ -307,5 +310,23 @@ public class CyberTerminalScreen extends Screen {
         }
 
         return true;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (windowManager.mouseClicked(mouseX, mouseY, button)) return true;
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        windowManager.mouseReleased();
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        windowManager.mouseDragged(mouseX, mouseY);
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 }
