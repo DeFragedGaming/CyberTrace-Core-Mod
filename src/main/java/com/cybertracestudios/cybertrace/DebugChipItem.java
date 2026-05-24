@@ -17,11 +17,10 @@ public class DebugChipItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 
-        if (!level.isClientSide) {
-            player.sendSystemMessage(Component.literal("§a[CyberTrace] Debug Chip Activated"));
-            player.sendSystemMessage(Component.literal("§7Core Systems Online..."));
-            player.sendSystemMessage(Component.literal("§7Energy Grid: OK"));
-            player.sendSystemMessage(Component.literal("§7Network Layer: STANDBY"));
+        if (level.isClientSide) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new CyberTerminalScreen());
+        } else {
+            player.sendSystemMessage(Component.literal("§a[CyberTrace] Terminal Accessing..."));
         }
 
         return InteractionResultHolder.success(player.getItemInHand(hand));
