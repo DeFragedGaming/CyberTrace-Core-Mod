@@ -13,14 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CyberTerminalScreen extends Screen {
-
     private final Player player;
-    private final boolean skipBoot;
 
-    private int tick = 0;
-    private boolean bootFinished = false;
-
-    private final List<String> bootLines = new ArrayList<>();
     private final List<String> terminalLines = new ArrayList<>();
     private final StringBuilder currentInput = new StringBuilder();
 
@@ -32,7 +26,6 @@ public class CyberTerminalScreen extends Screen {
     public CyberTerminalScreen(Player player) {
         super(Component.literal("CyberTrace Terminal"));
         this.player = player;
-        this.skipBoot = CTOSData.hasBooted(player);
     }
 
     public CTWindowManager getWindowManager() {
@@ -41,21 +34,13 @@ public class CyberTerminalScreen extends Screen {
 
     @Override
     protected void init() {
-        tick = 0;
-        bootLines.clear();
         terminalLines.clear();
         currentInput.setLength(0);
         scrollOffset = 0;
 
-        if (skipBoot) {
-            bootFinished = true;
-            terminalLines.add("CTOS READY.");
-            terminalLines.add("TYPE 'HELP' OR 'GUIDE' TO BEGIN.");
-            loadWindowsFromPlayer();
-            return;
-        }
-
-        bootFinished = false;
+        terminalLines.add("CTOS READY.");
+        terminalLines.add("TYPE 'HELP' OR 'GUIDE' TO BEGIN.");
+        loadWindowsFromPlayer();
     }
 
     @Override
@@ -116,51 +101,12 @@ public class CyberTerminalScreen extends Screen {
 
     @Override
     public void tick() {
-        tick++;
-        if (!bootFinished) {
-            runBootSequence();
-        } else {
-            windowManager.tick();
-        }
-    }
-
-    private void runBootSequence() {
-        if (tick == 10) bootLines.add("Booting CyberTrace OS...");
-        if (tick == 25) bootLines.add("Detecting Minecraft world environment...");
-        if (tick == 40) bootLines.add("Scanning internal data strands...");
-        if (tick == 55) bootLines.add("Loading chunk interface...");
-        if (tick == 70) bootLines.add("Initializing block registry...");
-        if (tick == 85) bootLines.add("Synchronizing energy grid...");
-        if (tick == 100) bootLines.add("Mounting player interface...");
-        if (tick == 115) bootLines.add("Loading command shell...");
-        if (tick == 130) bootLines.add("Connecting to world server...");
-        if (tick == 145) bootLines.add("Verifying machine registry...");
-        if (tick == 160) bootLines.add("Finalizing system integrity checks...");
-        if (tick == 175) {
-            bootLines.add("SYSTEM ONLINE");
-            bootFinished = true;
-            CTOSData.setBooted(player);
-            terminalLines.addAll(bootLines);
-            terminalLines.add("");
-            terminalLines.add("CTOS READY. TYPE 'HELP' OR 'GUIDE' TO BEGIN.");
-            trimLines();
-            loadWindowsFromPlayer();
-        }
+        windowManager.tick();
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, this.width, this.height, 0x77000000);
-
-        if (!bootFinished) {
-            int y = 20;
-            for (String line : bootLines) {
-                graphics.drawString(this.font, line, 20, y, 0x00FFAA);
-                y += 12;
-            }
-            graphics.drawString(this.font, ">", 20, y + 10, 0x555555);
-            return;
-        }
 
         int start = Math.max(0, terminalLines.size() - MAX_VISIBLE_LINES - scrollOffset);
         int end = Math.min(terminalLines.size(), start + MAX_VISIBLE_LINES);
@@ -239,7 +185,7 @@ public class CyberTerminalScreen extends Screen {
         if (cmd.equals("reboot")) {
             CTOSData.resetBoot(player);
             saveWindowsToPlayer();
-            this.minecraft.setScreen(new CyberTerminalScreen(player));
+            this.minecraft.setScreen(new CTOSBootScreen(player));
             return;
         }
 
@@ -268,8 +214,6 @@ public class CyberTerminalScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!bootFinished) return super.keyPressed(keyCode, scanCode, modifiers);
-
         if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
             if (currentInput.length() > 0) {
                 currentInput.deleteCharAt(currentInput.length() - 1);
@@ -290,7 +234,6 @@ public class CyberTerminalScreen extends Screen {
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
-        if (!bootFinished) return super.charTyped(codePoint, modifiers);
         if (codePoint >= 32 && codePoint <= 126) {
             currentInput.append(codePoint);
             return true;
@@ -300,15 +243,12 @@ public class CyberTerminalScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
-        if (!bootFinished) return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
-
         if (deltaY > 0) {
             if (scrollOffset > 0) scrollOffset--;
         } else if (deltaY < 0) {
             int maxOffset = Math.max(0, terminalLines.size() - MAX_VISIBLE_LINES);
             if (scrollOffset < maxOffset) scrollOffset++;
         }
-
         return true;
     }
 

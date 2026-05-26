@@ -1,0 +1,17 @@
+package com.cybertracestudios.cybertrace.core.module;
+
+public enum CTOSPermission {
+    CTOS_API_READ,
+    CTOS_API_WRITE,
+    CTOS_UI_OPEN_WINDOW,
+    CTOS_UI_MODIFY,
+    CTOS_EVENTS_LISTEN,
+    CTOS_EVENTS_LISTEN_HIGH,
+    CTOS_DATA_READ,
+    CTOS_DATA_WRITE,
+    CTOS_CORRUPTION_READ,
+    CTOS_CORRUPTION_MODIFY,
+    CTOS_CORE_OVERRIDE,
+    CTOS_MODULES_LOAD,
+    CTOS_MODULES_QUERY
+}
