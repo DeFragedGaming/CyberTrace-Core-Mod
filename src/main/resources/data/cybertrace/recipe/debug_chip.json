@@ -1,17 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
     "RRR",
     "RQR",
     "RRR"
   ],
   "key": {
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "Q": {
-      "item": "minecraft:quartz"
-    }
+    "R": { "item": "minecraft:redstone" },
+    "Q": { "item": "minecraft:quartz" }
   },
   "result": {
     "id": "cybertrace:debug_chip",
