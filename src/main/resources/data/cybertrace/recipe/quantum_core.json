@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "GBG",
+    "RPR"
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "P": { "item": "minecraft:paper" },
+    "G": { "item": "minecraft:glowstone_dust" },
+    "B": { "item": "minecraft:book" }
+  },
+  "result": {
+    "id": "cybertrace:quantum_core",
+    "count": 1,
+    "show_notification": true
+  }
+}

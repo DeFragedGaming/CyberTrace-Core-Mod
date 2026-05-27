@@ -1,3 +1,5 @@
 {
-  "item.cybertrace.debug_chip": "Debug Chip"
+  "item.cybertrace.debug_chip": "Debug Chip",
+
+  "item.cybertrace.quantum_core": "Quantum Core"
 }

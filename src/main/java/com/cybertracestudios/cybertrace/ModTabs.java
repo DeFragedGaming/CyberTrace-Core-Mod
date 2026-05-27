@@ -20,6 +20,7 @@ public class ModTabs {
                             .icon(() -> new ItemStack(ModItems.DEBUG_CHIP.get()))
                             .displayItems((params, output) -> {
                                 output.accept(ModItems.DEBUG_CHIP.get());
+                                output.accept(ModItems.QUANTUM_CORE.get());
                             })
                             .build()
             );

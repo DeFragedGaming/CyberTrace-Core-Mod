@@ -15,6 +15,10 @@ public class ModItems {
             ITEMS.register("debug_chip",
                     () -> new DebugChipItem(new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> QUANTUM_CORE =
+            ITEMS.register("quantum_core",
+                    () -> new QuantumCoreItem(new Item.Properties()));
+
     public static void register(IEventBus bus) {
         ITEMS.register(bus);
     }

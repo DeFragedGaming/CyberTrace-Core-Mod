@@ -5,7 +5,11 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
+
+import java.util.List;
 
 public final class DebugChipItem extends Item {
     public DebugChipItem(Properties props) {
@@ -22,5 +26,12 @@ public final class DebugChipItem extends Item {
             }
         }
         return InteractionResultHolder.success(player.getItemInHand(hand));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal("§bA basic diagnostic interface chip."));
+        tooltip.add(Component.literal("§7Used to access CTOS terminal functions."));
+        tooltip.add(Component.literal("§7Right-click to initialize or open CTOS."));
     }
 }
